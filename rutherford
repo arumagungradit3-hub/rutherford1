@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Rutherford Scattering Virtual Lab</title>
+<style>
+  body { font-family: Arial; text-align: center; background:#0b0f1a; color:white; }
+  canvas { background:black; border:1px solid #444; }
+  .controls { margin-top: 10px; }
+  label { margin: 0 10px; }
+</style>
+</head>
+<body>
+
+<h2>Rutherford Scattering Virtual Lab</h2>
+<canvas id="sim" width="600" height="400"></canvas>
+
+<div class="controls">
+  <label>Energy: <input type="range" id="energy" min="1" max="10" value="5"></label>
+  <label>Impact: <input type="range" id="impact" min="-100" max="100" value="30"></label>
+  <button onclick="launch()">Shoot Particle</button>
+</div>
+
+<script>
+const canvas = document.getElementById('sim');
+const ctx = canvas.getContext('2d');
+
+const k = 8.99e9;
+const e = 1.6e-19;
+const Z = 79;
+const z = 2;
+const m = 6.64e-27;
+
+function drawNucleus(){
+  ctx.beginPath();
+  ctx.arc(300,200,5,0,2*Math.PI);
+  ctx.fillStyle = 'red';
+  ctx.fill();
+}
+
+function launch(){
+  let energy = document.getElementById('energy').value;
+  let impact = document.getElementById('impact').value;
+
+  let x = 50;
+  let y = 200 + Number(impact);
+  let vx = energy * 2;
+  let vy = 0;
+
+  function step(){
+    ctx.clearRect(0,0,600,400);
+    drawNucleus();
+
+    let dx = x - 300;
+    let dy = y - 200;
+    let r = Math.sqrt(dx*dx + dy*dy);
+
+    let F = (k * Z * z * e * e) / (r*r + 1);
+    let Fx = F * dx / r;
+    let Fy = F * dy / r;
+
+    vx += Fx/m * 1e-22;
+    vy += Fy/m * 1e-22;
+
+    x += vx * 1e-22 * 1e15;
+    y += vy * 1e-22 * 1e15;
+
+    ctx.beginPath();
+    ctx.arc(x,y,2,0,2*Math.PI);
+    ctx.fillStyle='white';
+    ctx.fill();
+
+    if(x < 600 && x > 0 && y > 0 && y < 400){
+      requestAnimationFrame(step);
+    }
+  }
+
+  step();
+}
+
+// initial draw
+ctx.fillStyle='black';
+ctx.fillRect(0,0,600,400);
+drawNucleus();
+</script>
+
+</body>
+</html>
